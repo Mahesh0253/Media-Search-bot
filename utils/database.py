@@ -100,3 +100,13 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
     files = await cursor.to_list(length=max_results)
 
     return files, next_offset
+
+
+async def add_user(user_id):
+    """Remember a user who started the bot, for /broadcast"""
+    await database['Users'].update_one({'_id': user_id}, {'$set': {'_id': user_id}}, upsert=True)
+
+
+async def get_all_users():
+    """Return ids of all users who started the bot"""
+    return [u['_id'] async for u in database['Users'].find({})]
